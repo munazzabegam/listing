@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Model Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: "Inter", sans-serif; background-color: #f7f9fc; }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+    <div class="max-w-xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-2">🤖 ML Model Management</h1>
+            <a href="{{ url_for('index') }}" class="text-sm text-blue-600 hover:underline">← Back to To-Do List</a>
+        </header>
+
+        <section class="bg-white p-6 rounded-xl shadow-2xl mb-8 border border-gray-200">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4 border-b pb-2">Training Analysis</h2>
+            
+            <div class="space-y-3">
+                <div class="p-3 bg-blue-50 rounded-lg">
+                    <p class="text-sm text-gray-600 font-medium">Data Points Available for Training:</p>
+                    <p class="text-xl font-bold text-blue-800">{{ data_count }} Tasks (with confirmed priority)</p>
+                </div>
+                
+                <div class="p-3 bg-green-50 rounded-lg">
+                    <p class="text-sm text-gray-600 font-medium">Last Training Accuracy (on Training Data):</p>
+                    <p class="text-3xl font-extrabold {{ 'text-red-600' if current_accuracy < 70 else 'text-green-600' }}">
+                        {{ current_accuracy }}%
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                        **Interpretation:** This shows how well the model classified the data it was just trained on. A high percentage (e.g., >80%) means the model is learning the patterns in your feedback.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-indigo-50 p-6 rounded-xl shadow-md">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Manual Training</h2>
+            <p class="text-gray-600 mb-4">Click below to retrain the model using the latest task feedback you've provided.</p>
+
+            <form method="POST" action="{{ url_for('retrain_model') }}">
+                {% if data_count < 5 %}
+                    <p class="text-sm text-red-500 mb-3">Minimum 5 tasks with feedback needed for stable training (currently {{ data_count }}).</p>
+                    <button type="submit" disabled class="w-full py-3 px-4 bg-gray-400 text-white font-bold rounded-lg cursor-not-allowed">
+                        Retrain Model (Need More Data)
+                    </button>
+                {% else %}
+                    <button type="submit" class="w-full py-3 px-4 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition duration-200 shadow-md">
+                        Start Training Now
+                    </button>
+                {% endif %}
+            </form>
+        </section>
+    </div>
+</body>
+</html>
